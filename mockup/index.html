@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EQ Labs Europe | EQX Creative Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --obsidian: #0A0F14;
+      --charcoal: #181B1E;
+      --deep-teal: #0F3D3E;
+      --petrol: #2E6F73;
+      --mist-cyan: #7FB3B8;
+      --warm-sand: #EADCC8;
+      --signal-orange: #C6601F;
+      --signal-glow: rgba(198, 96, 31, 0.55);
+      --border-subtle: rgba(234, 220, 200, 0.1);
+      --text-primary: #F2EFEA;
+      --text-secondary: rgba(234, 220, 200, 0.65);
+      --text-muted: rgba(127, 179, 184, 0.52);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--obsidian); color: var(--text-primary); font-family: 'Inter', -apple-system, sans-serif; }
+    body { background: var(--obsidian); overflow-x: hidden; }
+
+    /* ===== MINIMAL TOP NAV (Dream Drone style) ===== */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 26px 56px;
+      background: linear-gradient(to bottom, rgba(10, 15, 20, 0.85), transparent);
+      backdrop-filter: blur(6px);
+    }
+    .nav-left { display: flex; align-items: center; gap: 44px; list-style: none; }
+    .nav-left a {
+      color: rgba(242, 239, 234, 0.55); text-decoration: none;
+      font-size: 0.85rem; font-weight: 400; letter-spacing: 0.02em; transition: color 0.2s;
+    }
+    .nav-left a:hover, .nav-left a.active { color: #fff; font-weight: 500; }
+
+    .nav-right {
+      display: flex; align-items: center; gap: 18px;
+      font-size: 0.82rem; color: rgba(242, 239, 234, 0.72);
+    }
+    .hub-dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+      background: var(--signal-orange); box-shadow: 0 0 10px var(--signal-glow);
+    }
+
+    /* ===== HERO (DREAM DRONE OMINOUS LAYOUT + INTERACTIVE CONSOLE) ===== */
+    .hero {
+      position: relative; width: 100%; min-height: 100vh;
+      background:
+        radial-gradient(circle at 28% 50%, rgba(15, 61, 62, 0.28) 0%, transparent 52%),
+        radial-gradient(circle at 75% 30%, rgba(46, 111, 115, 0.12) 0%, transparent 45%),
+        linear-gradient(160deg, #1b1e22 0%, #0e1216 55%, #0A0F14 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 6vw 90px;
+      overflow: hidden;
+    }
+    .hero-grid {
+      position: relative; z-index: 5; width: 100%; max-width: 1320px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 60px; align-items: center;
+    }
+
+    /* Ominous Matte-Black Interactive Hardware Console */
+    .console-chassis {
+      background: linear-gradient(155deg, #1a2026 0%, #0d1116 100%);
+      border-radius: 26px; padding: 28px;
+      border: 1px solid rgba(234, 220, 200, 0.12);
+      box-shadow: 28px 32px 70px rgba(0, 0, 0, 0.85),
+                  -6px -6px 24px rgba(46, 111, 115, 0.08),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.09);
+    }
+    .console-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 22px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--mist-cyan);
+      letter-spacing: 0.12em;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(15, 61, 62, 0.45); border: 1px solid rgba(127, 179, 184, 0.18);
+    }
+    .console-body {
+      display: grid; grid-template-columns: 185px 1fr; gap: 24px; align-items: center;
+    }
+
+    /* Rotary Mode Dial */
+    .dial-housing {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      background: #0a0e13; border-radius: 20px; padding: 20px 14px;
+      box-shadow: inset 5px 5px 12px rgba(0,0,0,0.85), inset -2px -2px 6px rgba(127,179,184,0.05);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .dial-ring {
+      position: relative; width: 134px; height: 134px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dial-dots { position: absolute; inset: 0; pointer-events: none; }
+    .dial-dot {
+      position: absolute; width: 5px; height: 5px; border-radius: 50%;
+      background: rgba(127, 179, 184, 0.2); top: 50%; left: 50%; transform-origin: 0 0;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .dial-dot.lit { background: var(--signal-orange); box-shadow: 0 0 8px var(--signal-glow); }
+    .rotary-knob {
+      width: 90px; height: 90px; border-radius: 50%; cursor: pointer;
+      background: radial-gradient(circle at 35% 30%, #2b333c, #0f1419 78%);
+      border: 1px solid rgba(234, 220, 200, 0.14);
+      box-shadow: 8px 10px 22px rgba(0,0,0,0.9), -3px -3px 10px rgba(127,179,184,0.06), inset 0 2px 3px rgba(255,255,255,0.1);
+      position: relative; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotary-knob::after {
+      content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 14px; border-radius: 4px;
+      background: var(--signal-orange); box-shadow: 0 0 8px var(--signal-orange);
+    }
+    .dial-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+      color: var(--warm-sand); letter-spacing: 0.1em;
+    }
+
+    /* Waveform & Faders */
+    .console-right { display: flex; flex-direction: column; gap: 16px; }
+    .wave-screen {
+      background: #070a0e; border-radius: 14px; padding: 12px 14px;
+      border: 1px solid rgba(127, 179, 184, 0.1);
+      box-shadow: inset 3px 3px 10px rgba(0,0,0,0.95);
+    }
+    .wave-meta {
+      display: flex; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    #waveCanvas { width: 100%; height: 70px; display: block; }
+
+    .faders-stack { display: flex; flex-direction: column; gap: 12px; }
+    .fader-row { display: flex; flex-direction: column; gap: 6px; }
+    .fader-header {
+      display: flex; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--text-secondary);
+    }
+    .fader-track {
+      position: relative; height: 12px; border-radius: 999px;
+      background: #070a0e; box-shadow: inset 2px 2px 6px rgba(0,0,0,0.95);
+      border: 1px solid rgba(255,255,255,0.04); cursor: pointer;
+    }
+    .fader-fill {
+      position: absolute; top: 2px; bottom: 2px; left: 2px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--deep-teal), var(--signal-orange));
+      box-shadow: 0 0 12px var(--signal-glow); pointer-events: none;
+    }
+    .fader-input { position: absolute; inset: -6px 0; width: 100%; opacity: 0; cursor: pointer; }
+    .fader-thumb {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 18px; height: 22px; border-radius: 6px;
+      background: linear-gradient(145deg, #2d3640, #13181e);
+      border: 1px solid rgba(234, 220, 200, 0.25);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.85); pointer-events: none;
+    }
+
+    .channel-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+    .ch-pill {
+      padding: 9px 6px; border-radius: 10px; border: 1px solid var(--border-subtle);
+      background: #0b0f14; color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; cursor: pointer;
+      transition: all 0.2s; text-align: center;
+    }
+    .ch-pill.active {
+      background: rgba(15, 61, 62, 0.6); color: var(--warm-sand);
+      border-color: var(--signal-orange); box-shadow: 0 0 14px rgba(198, 96, 31, 0.22);
+    }
+
+    /* Right-Aligned Dream Drone Typography */
+    .hero-content {
+      text-align: right; display: flex; flex-direction: column; align-items: flex-end;
+      padding-right: 76px;
+    }
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(3.2rem, 5.5vw, 4.9rem);
+      font-weight: 500; letter-spacing: -0.025em; line-height: 1.03; color: #F6F4F0;
+    }
+    .hero-sub {
+      margin-top: 16px; font-size: 0.98rem; line-height: 1.65;
+      color: var(--text-secondary); max-width: 410px;
+    }
+    .hero-pill {
+      margin-top: 28px; display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 30px; border-radius: 999px;
+      background: #F2EFEA; color: #0A0F14;
+      font-size: 0.86rem; font-weight: 600; text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 -2px 4px rgba(0,0,0,0.12);
+      transition: transform 0.15s ease, background 0.2s;
+    }
+    .hero-pill:hover { background: #ffffff; transform: translateY(-2px); }
+
+    .hero-mark {
+      position: absolute; left: 56px; bottom: 34px; z-index: 6;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem;
+      letter-spacing: 0.18em; color: rgba(234, 220, 200, 0.45);
+    }
+    .scroll-mouse {
+      position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 6;
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 1.5px solid rgba(234, 220, 200, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(234, 220, 200, 0.65); text-decoration: none; font-size: 0.7rem;
+    }
+
+    /* ===== LIQUID SIDE-EDGE DOCK NAVIGATION ===== */
+    .edge-dock-wrap {
+      position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+      z-index: 95; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+      pointer-events: none;
+    }
+    .edge-dock {
+      position: relative; pointer-events: auto;
+      background: #050709;
+      padding: 16px 10px 16px 12px;
+      border-radius: 30px 0 0 30px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      box-shadow: -10px 0 34px rgba(0, 0, 0, 0.75);
+      border-left: 1px solid rgba(234, 220, 200, 0.08);
+    }
+    /* Concave fillets that melt the dock into the right viewport edge */
+    .dock-fillet-top, .dock-fillet-bottom {
+      position: absolute; right: 0; width: 22px; height: 22px; pointer-events: none;
+    }
+    .dock-fillet-top { top: -21px; }
+    .dock-fillet-bottom { bottom: -21px; }
+
+    .dock-item {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      text-decoration: none; color: rgba(242, 239, 234, 0.72);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .dock-item:hover { transform: scale(1.06); color: #fff; }
+    .dock-ring-box {
+      position: relative; width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dock-ring-svg {
+      position: absolute; inset: 0; width: 40px; height: 40px; transform: rotate(-90deg);
+    }
+    .dock-ring-bg {
+      fill: rgba(255, 255, 255, 0.03);
+      stroke: rgba(234, 220, 200, 0.12);
+      stroke-width: 2.5;
+    }
+    .dock-ring-fg {
+      fill: none; stroke-width: 2.8; stroke-linecap: round;
+      stroke-dasharray: 106.8; stroke-dashoffset: 106.8;
+      transition: stroke-dashoffset 0.18s ease-out, filter 0.25s ease;
+    }
+    .dock-item.active .dock-ring-fg {
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+    .dock-icon {
+      width: 16px; height: 16px; position: relative; z-index: 2;
+      stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .dock-pct {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.02em; color: rgba(234, 220, 200, 0.55);
+      transition: color 0.2s;
+    }
+    .dock-item.active .dock-pct { color: #fff; }
+
+    /* Hover slide-out label (Nextmove glowing edge-bar pill) */
+    .dock-tip {
+      position: absolute; right: 56px; top: 50%; transform: translateY(-50%) translateX(8px);
+      background:
+        linear-gradient(270deg, color-mix(in srgb, currentColor 26%, transparent) 0%, rgba(20, 24, 30, 0.94) 55%, rgba(13, 17, 22, 0.96) 100%);
+      color: #F6F4F0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 18px 8px 14px; border-radius: 12px;
+      font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 500; white-space: nowrap;
+      opacity: 0; pointer-events: none; overflow: hidden;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+    }
+    .dock-tip::after {
+      content: ''; position: absolute; right: 0; top: 18%; bottom: 18%;
+      width: 3.5px; border-radius: 4px 0 0 4px;
+      background: currentColor;
+      box-shadow: 0 0 12px currentColor, 0 0 4px currentColor;
+    }
+    .dock-item:hover .dock-tip, .dock-action:hover .dock-tip {
+      opacity: 1; transform: translateY(-50%) translateX(0);
+    }
+    /* Subtle Nextmove glowing edge indicator on the active dock item */
+    .dock-item.active::after {
+      content: ''; position: absolute; right: -10px; top: 8px; bottom: 18px;
+      width: 3px; border-radius: 3px 0 0 3px;
+      background: currentColor;
+      box-shadow: 0 0 12px currentColor, 0 0 5px currentColor;
+    }
+
+    /* Detached circular button below the dock (matches screenshot) */
+    .dock-action {
+      position: relative; pointer-events: auto;
+      margin-right: 10px;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #050709;
+      border: 1px solid rgba(234, 220, 200, 0.14);
+      color: var(--warm-sand);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; cursor: pointer;
+      box-shadow: -6px 8px 24px rgba(0, 0, 0, 0.75);
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .dock-action:hover, .dock-action.active {
+      transform: scale(1.08); border-color: var(--signal-orange); color: #fff;
+    }
+
+    /* ===== BELOW-THE-FOLD SECTIONS ===== */
+    .section { max-width: 1320px; margin: 0 auto; padding: 105px 96px 105px 56px; }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+      color: var(--mist-cyan); letter-spacing: 0.16em; text-transform: uppercase;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 3.6vw, 3rem);
+      font-weight: 500; color: var(--warm-sand); margin: 12px 0 42px;
+    }
+    .pillars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .pillar-card {
+      background: linear-gradient(160deg, #13191f, #0b1015);
+      border: 1px solid var(--border-subtle); border-radius: 18px; padding: 28px 24px;
+      display: flex; flex-direction: column; gap: 12px; cursor: pointer;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .pillar-card:hover { border-color: var(--petrol); transform: translateY(-4px); }
+    .pillar-num { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--signal-orange); }
+    .pillar-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; color: #fff; font-weight: 500; }
+    .pillar-card p { font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); }
+
+    /* Lab Bench */
+    .bench-tabs-shell { position: relative; margin-bottom: 28px; }
+    .bench-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .bench-tab {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border-subtle);
+      background: #10151b; color: var(--text-secondary); font-size: 0.82rem; cursor: pointer;
+      transition: all 0.2s ease; white-space: nowrap;
+    }
+    .bench-tab-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(234, 220, 200, 0.25); transition: all 0.2s ease;
+    }
+    .bench-tab.active { background: var(--deep-teal); color: var(--warm-sand); border-color: var(--mist-cyan); }
+    .bench-tab.active .bench-tab-dot {
+      background: #4ade80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+    }
+    .mobile-stepper { display: none; }
+    .colbo-frame {
+      display: grid; grid-template-columns: 1fr 1.05fr; gap: 44px; align-items: center;
+      background: linear-gradient(155deg, #12181f, #0a0f14);
+      border: 1px solid var(--border-subtle); border-radius: 24px; padding: 42px;
+    }
+    .spec-rail {
+      border-left: 1.5px solid rgba(127, 179, 184, 0.2); padding-left: 26px;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+    .spec-item { position: relative; }
+    .spec-item::before {
+      content: ''; position: absolute; left: -31px; top: 5px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--obsidian); border: 1.5px solid var(--mist-cyan);
+    }
+    .spec-item.active::before {
+      background: var(--signal-orange); border-color: var(--signal-orange);
+      box-shadow: 0 0 10px var(--signal-glow);
+    }
+    .spec-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+      color: var(--mist-cyan); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 5px;
+    }
+    .spec-val { font-size: 0.94rem; line-height: 1.6; color: var(--text-primary); }
+    .device-stage {
+      background: radial-gradient(circle at 50% 45%, rgba(15, 61, 62, 0.3), #0b1015 75%);
+      border: 1px solid var(--border-subtle); border-radius: 18px; padding: 24px;
+      min-height: 490px; display: flex; flex-direction: column; justify-content: space-between;
+      align-items: center;
+    }
+    .stage-top {
+      width: 100%; display: flex; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--mist-cyan);
+    }
+    .iphone-bezel {
+      width: 236px; height: 420px; border-radius: 36px; padding: 10px;
+      background: linear-gradient(145deg, #242b33, #0c1015);
+      border: 2px solid rgba(234, 220, 200, 0.18);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85), inset 0 1px 2px rgba(255,255,255,0.12);
+      position: relative; margin: 16px 0;
+    }
+    .iphone-notch {
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      width: 68px; height: 16px; border-radius: 999px; background: #070a0d; z-index: 10;
+    }
+    .iphone-screen {
+      width: 100%; height: 100%; border-radius: 26px; overflow: hidden;
+      background: #0a0f14; position: relative;
+    }
+    .iphone-iframe {
+      width: 390px; height: 730px; border: none;
+      transform: scale(0.55); transform-origin: top left;
+      background: #fff;
+    }
+    .stage-foot {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding-top: 14px; border-top: 1px solid var(--border-subtle); gap: 10px;
+    }
+    .live-link {
+      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border-subtle);
+      color: var(--warm-sand); font-size: 0.76rem; text-decoration: none;
+      background: rgba(15, 61, 62, 0.45); transition: border-color 0.2s;
+    }
+    .live-link:hover { border-color: var(--mist-cyan); }
+
+    /* ===== ABOUT SECTION (CV-POWERED) ===== */
+    .about-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 44px; align-items: start;
+    }
+    .about-story {
+      display: flex; flex-direction: column; gap: 18px;
+      font-size: 0.98rem; line-height: 1.75; color: var(--text-secondary);
+    }
+    .about-story strong { color: var(--warm-sand); font-weight: 500; }
+    .press-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .press-card {
+      background: linear-gradient(155deg, #131a21, #0b1015);
+      border: 1px solid var(--border-subtle); border-radius: 16px; padding: 20px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .press-outlet {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+      color: var(--signal-orange); letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .press-card p { font-size: 0.84rem; line-height: 1.55; color: var(--text-secondary); }
+    .about-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+    }
+    .meta-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(15, 61, 62, 0.35); border: 1px solid rgba(127, 179, 184, 0.16);
+      color: var(--mist-cyan);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .colbo-frame, .about-grid { grid-template-columns: 1fr; }
+      .hero-content { text-align: left; align-items: flex-start; padding-right: 0; }
+      .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      html, body { scrollbar-width: none; }
+      html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+      .nav { padding: 38px 16px 12px; }
+      .nav-left { gap: 12px; flex-wrap: nowrap; }
+      .nav-left a { font-size: 0.7rem; white-space: nowrap; }
+      .nav-right { display: none; }
+      .hero { padding: 96px 20px 64px; }
+      .console-chassis { padding: 18px; border-radius: 20px; }
+      .console-body { grid-template-columns: 1fr; gap: 16px; }
+      .channel-pills { grid-template-columns: repeat(2, 1fr); }
+      .hero-mark { left: 20px; bottom: 18px; font-size: 0.9rem; }
+      .section { padding: 64px 44px 64px 12px; }
+      .pillars-grid, .press-grid { grid-template-columns: 1fr; }
+
+      /* Mobile Lab Bench: v.1 / v.3 recessed single-row swipeable pill track */
+      .bench-tabs-shell {
+        margin-bottom: 14px;
+        background: #070a0e;
+        border-radius: 999px;
+        padding: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9);
+        overflow: hidden;
+      }
+      .bench-tabs-shell::after {
+        content: ''; position: absolute; top: 1px; right: 1px; bottom: 1px; width: 34px;
+        background: linear-gradient(90deg, transparent, #070a0e 85%);
+        border-radius: 0 999px 999px 0; pointer-events: none;
+      }
+      .bench-tabs {
+        flex-wrap: nowrap; overflow-x: auto; gap: 4px;
+        scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        padding-right: 26px;
+      }
+      .bench-tabs::-webkit-scrollbar { display: none; }
+      .bench-tab {
+        flex: 0 0 auto;
+        padding: 8px 14px;
+        background: transparent;
+        border: 1px solid transparent;
+        color: rgba(234, 220, 200, 0.52);
+        font-size: 0.76rem; font-weight: 500;
+      }
+      .bench-tab.active {
+        background: linear-gradient(180deg, #232931 0%, #161b21 100%);
+        color: #F6F4F0;
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+      }
+
+      /* Mobile Lab Bench: Preview first + wide viewport (no phone-in-a-phone) */
+      .colbo-frame {
+        padding: 12px; gap: 14px; border-radius: 18px;
+      }
+      .device-stage {
+        order: -1;
+        padding: 4px; min-height: auto; border: none; background: transparent;
+      }
+      .mobile-stepper {
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .step-btn {
+        width: 24px; height: 24px; border-radius: 50%;
+        border: 1px solid rgba(234, 220, 200, 0.16);
+        background: #121820; color: var(--warm-sand);
+        font-size: 0.82rem; line-height: 1; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .step-count {
+        font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text-secondary);
+      }
+      .iphone-bezel {
+        width: 100%; height: 440px; padding: 0; margin: 10px 0;
+        border-radius: 12px; background: #0a0f14;
+        border: 1px solid rgba(234, 220, 200, 0.14);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      }
+      .iphone-notch { display: none; }
+      .iphone-screen { border-radius: 11px; }
+      .iphone-iframe {
+        width: 125%; height: 125%;
+        transform: scale(0.8); transform-origin: top left;
+      }
+      .stage-foot {
+        flex-direction: row; justify-content: space-between; gap: 8px; padding-top: 10px;
+      }
+      .stage-foot .live-link, .stage-foot .hero-pill {
+        flex: 1; text-align: center; justify-content: center; white-space: nowrap;
+        padding: 9px 8px !important; font-size: 0.7rem !important;
+      }
+      .spec-rail { gap: 14px; padding-left: 18px; }
+      .spec-item::before { left: -23px; width: 7px; height: 7px; }
+      .spec-item.desktop-only-spec { display: none; }
+      .spec-val { font-size: 0.84rem; line-height: 1.5; }
+
+      /* Hide preview toggle pill on real mobile devices */
+      .view-toggle { display: none; }
+      /* Compact edge dock on mobile */
+      .edge-dock { padding: 10px 5px 10px 7px; gap: 9px; border-radius: 20px 0 0 20px; }
+      .dock-ring-box, .dock-ring-svg { width: 28px; height: 28px; }
+      .dock-icon { width: 12px; height: 12px; }
+      .dock-pct { font-size: 0.48rem; }
+      .dock-action { width: 28px; height: 28px; margin-right: 5px; }
+    }
+
+    /* ===== DESKTOP / MOBILE VIEWPORT TOGGLE ===== */
+    .view-toggle {
+      position: fixed; left: 20px; bottom: 20px; z-index: 250;
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px;
+      background: rgba(5, 7, 9, 0.92); backdrop-filter: blur(10px);
+      border: 1px solid rgba(234, 220, 200, 0.16); border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+    .view-btn {
+      padding: 6px 13px; border-radius: 999px; border: none; background: transparent;
+      color: var(--text-secondary); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem; cursor: pointer; transition: all 0.2s;
+    }
+    .view-btn.active {
+      background: var(--deep-teal); color: var(--warm-sand);
+      box-shadow: 0 0 10px rgba(46, 111, 115, 0.45);
+    }
+    .mobile-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: radial-gradient(circle at 50% 45%, #131c22, #050709 80%);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .mobile-overlay.open { display: flex; }
+    .mobile-device {
+      width: 390px; height: min(820px, 90vh); border-radius: 44px; padding: 12px;
+      background: linear-gradient(145deg, #242b33, #0c1015);
+      border: 2px solid rgba(234, 220, 200, 0.2);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), inset 0 1px 2px rgba(255,255,255,0.12);
+      position: relative;
+    }
+    .mobile-device-notch {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      width: 96px; height: 22px; border-radius: 999px; background: #050709; z-index: 10;
+    }
+    .mobile-device iframe {
+      width: 100%; height: 100%; border: none; border-radius: 34px; background: #0A0F14;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MINIMAL NAV -->
+  <nav class="nav">
+    <ul class="nav-left">
+      <li><a href="#hero" class="active">Home</a></li>
+      <li><a href="#pillars">Disciplines</a></li>
+      <li><a href="#bench">Lab Bench</a></li>
+      <li><a href="#about">About Us</a></li>
+      <li><a href="#connect">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <span style="display:inline-flex;align-items:center;gap:8px;"><span class="hub-dot"></span> EQ Labs Europe · Landskrona / HSV</span>
+    </div>
+  </nav>
+
+  <!-- LIQUID SIDE-EDGE DOCK -->
+  <aside class="edge-dock-wrap" aria-label="Section navigation">
+    <div class="edge-dock">
+      <svg class="dock-fillet-top" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M22 0 L22 22 L0 22 A22 22 0 0 0 22 0 Z" fill="#050709" />
+      </svg>
+
+      <a href="#hero" class="dock-item active" data-section="hero" style="color:#C6601F;">
+        <span class="dock-tip">EQX Lab</span>
+        <span class="dock-ring-box">
+          <svg class="dock-ring-svg" viewBox="0 0 40 40">
+            <circle class="dock-ring-bg" cx="20" cy="20" r="17" />
+            <circle class="dock-ring-fg" cx="20" cy="20" r="17" stroke="#C6601F" />
+          </svg>
+          <svg class="dock-icon" viewBox="0 0 24 24" style="color:#F2EFEA;">
+            <path d="M12 3v18M8 7v10M16 7v10M4 11v2M20 11v2" />
+          </svg>
+        </span>
+        <span class="dock-pct">0%</span>
+      </a>
+
+      <a href="#pillars" class="dock-item" data-section="pillars" style="color:#7FB3B8;">
+        <span class="dock-tip">Disciplines</span>
+        <span class="dock-ring-box">
+          <svg class="dock-ring-svg" viewBox="0 0 40 40">
+            <circle class="dock-ring-bg" cx="20" cy="20" r="17" />
+            <circle class="dock-ring-fg" cx="20" cy="20" r="17" stroke="#7FB3B8" />
+          </svg>
+          <svg class="dock-icon" viewBox="0 0 24 24" style="color:#F2EFEA;">
+            <rect x="4" y="4" width="6" height="6" rx="1.5" />
+            <rect x="14" y="4" width="6" height="6" rx="1.5" />
+            <rect x="4" y="14" width="6" height="6" rx="1.5" />
+            <rect x="14" y="14" width="6" height="6" rx="1.5" />
+          </svg>
+        </span>
+        <span class="dock-pct">0%</span>
+      </a>
+
+      <a href="#bench" class="dock-item" data-section="bench" style="color:#3E9B9F;">
+        <span class="dock-tip">Lab Bench</span>
+        <span class="dock-ring-box">
+          <svg class="dock-ring-svg" viewBox="0 0 40 40">
+            <circle class="dock-ring-bg" cx="20" cy="20" r="17" />
+            <circle class="dock-ring-fg" cx="20" cy="20" r="17" stroke="#3E9B9F" />
+          </svg>
+          <svg class="dock-icon" viewBox="0 0 24 24" style="color:#F2EFEA;">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+            <line x1="11" y1="18" x2="13" y2="18" />
+          </svg>
+        </span>
+        <span class="dock-pct">0%</span>
+      </a>
+
+      <a href="#about" class="dock-item" data-section="about" style="color:#EADCC8;">
+        <span class="dock-tip">About Us</span>
+        <span class="dock-ring-box">
+          <svg class="dock-ring-svg" viewBox="0 0 40 40">
+            <circle class="dock-ring-bg" cx="20" cy="20" r="17" />
+            <circle class="dock-ring-fg" cx="20" cy="20" r="17" stroke="#EADCC8" />
+          </svg>
+          <svg class="dock-icon" viewBox="0 0 24 24" style="color:#F2EFEA;">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4l3 2" />
+          </svg>
+        </span>
+        <span class="dock-pct">0%</span>
+      </a>
+
+      <svg class="dock-fillet-bottom" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M22 22 L22 0 L0 0 A22 22 0 0 1 22 22 Z" fill="#050709" />
+      </svg>
+    </div>
+
+    <a href="#connect" class="dock-action" data-section="connect" aria-label="Contact EQ Labs Europe">
+      <span class="dock-tip">Contact</span>
+      <svg class="dock-icon" viewBox="0 0 24 24">
+        <path d="M4 6h16v12H4z" />
+        <path d="m4 7 8 6 8-6" />
+      </svg>
+    </a>
+  </aside>
+
+  <!-- HERO -->
+  <header class="hero" id="hero">
+    <div class="hero-grid">
+
+      <!-- INTERACTIVE TACTILE HARDWARE CONSOLE -->
+      <div class="console-chassis">
+        <div class="console-header">
+          <span>EQX-01 // CREATIVE LAB CONSOLE</span>
+          <span class="status-pill"><span class="hub-dot"></span> LIVE</span>
+        </div>
+
+        <div class="console-body">
+          <div class="dial-housing">
+            <div class="dial-ring">
+              <div class="dial-dots" id="dialDots"></div>
+              <div class="rotary-knob" id="rotaryKnob" title="Click to cycle channels"></div>
+            </div>
+            <div class="dial-label" id="dialReadout">01 · SOUND</div>
+          </div>
+
+          <div class="console-right">
+            <div class="wave-screen">
+              <div class="wave-meta">
+                <span id="waveMode">SIGNAL: STUDIO CORE</span>
+                <span id="waveFreq">48.0 kHz</span>
+              </div>
+              <canvas id="waveCanvas" width="420" height="70"></canvas>
+            </div>
+
+            <div class="faders-stack">
+              <div class="fader-row">
+                <div class="fader-header"><span>CRAFT &amp; DESIGN</span><span id="f1Val">82%</span></div>
+                <div class="fader-track">
+                  <div class="fader-fill" id="f1Fill" style="width:82%"></div>
+                  <div class="fader-thumb" id="f1Thumb" style="left:82%"></div>
+                  <input class="fader-input" type="range" min="15" max="100" value="82" id="fader1" />
+                </div>
+              </div>
+              <div class="fader-row">
+                <div class="fader-header"><span>SYSTEMS &amp; FLOW</span><span id="f2Val">68%</span></div>
+                <div class="fader-track">
+                  <div class="fader-fill" id="f2Fill" style="width:68%"></div>
+                  <div class="fader-thumb" id="f2Thumb" style="left:68%"></div>
+                  <input class="fader-input" type="range" min="15" max="100" value="68" id="fader2" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="channel-pills">
+          <button class="ch-pill active" data-idx="0">01 SOUND</button>
+          <button class="ch-pill" data-idx="1">02 SYSTEMS</button>
+          <button class="ch-pill" data-idx="2">03 VISUALS</button>
+          <button class="ch-pill" data-idx="3">04 ACADEMY</button>
+        </div>
+      </div>
+
+      <!-- RIGHT-ALIGNED DREAM DRONE COPY -->
+      <div class="hero-content">
+        <div class="eyebrow" style="margin-bottom:10px;">THE CREATIVE LAB BY EQ LABS EUROPE</div>
+        <h1 class="hero-title" id="heroTitle">EQX</h1>
+        <p class="hero-sub" id="heroSub">
+          We started out just making music. Somewhere along the way, that same curiosity pulled us into building apps, shooting films, managing projects, and teaching students. If something feels broken or half-finished, we like figuring out how to make it better.
+        </p>
+        <a href="#bench" class="hero-pill">See What We've Built</a>
+      </div>
+    </div>
+
+    <div class="hero-mark">EQX</div>
+    <a href="#pillars" class="scroll-mouse" title="Scroll down">↓</a>
+  </header>
+
+  <!-- SECTION 2: 4 DISCIPLINES -->
+  <section class="section" id="pillars">
+    <div class="eyebrow">WHAT WE ACTUALLY DO</div>
+    <h2 class="section-title">Music started it. Curiosity kept it going.</h2>
+    <div class="pillars-grid">
+      <div class="pillar-card" onclick="selectMode(0); document.getElementById('hero').scrollIntoView({behavior:'smooth'})">
+        <div class="pillar-num">01 · ROOTS</div>
+        <h3>Sound &amp; Music</h3>
+        <p>This is still home base. Recording, producing, and mixing out of Landskrona and Huntsville. Everything else we do grew out of this room.</p>
+      </div>
+      <div class="pillar-card" onclick="selectMode(1); document.getElementById('hero').scrollIntoView({behavior:'smooth'})">
+        <div class="pillar-num">02 · BUILDS</div>
+        <h3>Apps &amp; Engineering</h3>
+        <p>Web apps, tools, and project management. Usually it starts with a real headache someone has, and we build something simple to fix it.</p>
+      </div>
+      <div class="pillar-card" onclick="selectMode(2); document.getElementById('hero').scrollIntoView({behavior:'smooth'})">
+        <div class="pillar-num">03 · FILM</div>
+        <h3>Film &amp; Marketing</h3>
+        <p>Video, campaigns, and content. Stuff that looks good, sure, but more importantly feels real when you watch it.</p>
+      </div>
+      <div class="pillar-card" onclick="selectMode(3); document.getElementById('hero').scrollIntoView({behavior:'smooth'})">
+        <div class="pillar-num">04 · TEACHING</div>
+        <h3>Teaching &amp; Students</h3>
+        <p>Workshops and mentoring for students who want to learn by actually making things, not just reading slides.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: LAB BENCH -->
+  <section class="section" id="bench">
+    <div class="eyebrow">THINGS WE'VE BUILT</div>
+    <h2 class="section-title">From the GitHub bench.</h2>
+    <div class="bench-tabs-shell">
+      <div class="bench-tabs" id="benchTabs"></div>
+    </div>
+    <div class="colbo-frame">
+      <div class="spec-rail" id="specRail"></div>
+      <div class="device-stage" id="deviceStage"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: ABOUT US (FROM CV) -->
+  <section class="section" id="about">
+    <div class="eyebrow">ABOUT US · 25+ YEARS BUILDING</div>
+    <h2 class="section-title">From Huntsville studios to Landskrona's creative lab.</h2>
+    <div class="about-grid">
+      <div class="about-story">
+        <p>
+          EQX started with music. Over the last 25 years, founder <strong>Cory Parham</strong> built three recording facilities in Huntsville, Alabama and co-founded <strong>Slow Motion Soundz</strong>, an independent label and creative collective that grew into an international studio and music-tech hub in Landskrona, Sweden.
+        </p>
+        <p>
+          In Landskrona, we designed and built <strong>Control Room Blue</strong> from the ground up, handling everything from room acoustics and vintage hardware (Juno-106, MPC) to modern software systems. Along the way, we kept running into real-world problems that needed better tools, so we started building them ourselves.
+        </p>
+        <p>
+          Today, EQX bridges both worlds: sound engineering, film, and youth education alongside full-stack web apps built with Next.js, TypeScript, C# .NET, and SignalR.
+        </p>
+        <div class="about-meta">
+          <span class="meta-pill">Landskrona, SE</span>
+          <span class="meta-pill">Huntsville, AL</span>
+          <span class="meta-pill">Next.js · TypeScript · .NET</span>
+          <span class="meta-pill">Control Room Blue</span>
+          <span class="meta-pill">eqla.se</span>
+        </div>
+      </div>
+
+      <div class="press-grid">
+        <div class="press-card">
+          <span class="press-outlet">Billboard · DIY 50</span>
+          <p>Spotlighted Slow Motion Soundz as an "entertainment research and development company."</p>
+        </div>
+        <div class="press-card">
+          <span class="press-outlet">Forbes</span>
+          <p>Profiled for early direct-to-fan digital distribution and online music monetization on Bandcamp.</p>
+        </div>
+        <div class="press-card">
+          <span class="press-outlet">Commercial Sync</span>
+          <p>Helped independent artists land major streaming milestones, regional awards, and global syncs including Adidas.</p>
+        </div>
+        <div class="press-card">
+          <span class="press-outlet">Youth &amp; Education</span>
+          <p>Hands-on recording and tech workshops for students, including programs with the Boys &amp; Girls Club.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: CONNECT -->
+  <section class="section" id="connect" style="text-align:center; padding-bottom: 130px;">
+    <div class="eyebrow">EQ LABS EUROPE · LANDSKRONA &amp; HUNTSVILLE</div>
+    <h2 class="section-title" style="margin-bottom:20px;">Got an idea that needs work?</h2>
+    <p style="color:var(--text-secondary);max-width:520px;margin:0 auto 30px;line-height:1.6;">
+      Whether it's a song, a web app, a film, or a workshop for students, reach out. Even if it's still rough around the edges, we can figure it out together.
+    </p>
+    <a href="mailto:info@eqx.com" class="hero-pill">Say Hello</a>
+  </section>
+
+  <!-- DESKTOP / MOBILE PREVIEW TOGGLE -->
+  <div class="view-toggle" id="viewToggle">
+    <button class="view-btn active" id="btnDesktop">Desktop</button>
+    <button class="view-btn" id="btnMobile">Mobile</button>
+  </div>
+  <div class="mobile-overlay" id="mobileOverlay">
+    <div class="mobile-device">
+      <div class="mobile-device-notch"></div>
+      <iframe id="mobileFrame" title="Mobile preview"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const modes = [
+      {
+        label: '01 · SOUND', wave: 'SIGNAL: STUDIO CORE', freq: '48.0 kHz',
+        title: 'EQX',
+        sub: 'We started out just making music. Somewhere along the way, that same curiosity pulled us into building apps, shooting films, managing projects, and teaching students. If something feels broken or half-finished, we like figuring out how to make it better.'
+      },
+      {
+        label: '02 · SYSTEMS', wave: 'SIGNAL: WEB & APPS', freq: '60.0 FPS',
+        title: 'Web & Apps',
+        sub: 'Most software gets in the way. We build practical web apps like ClubLink and SkåneVan for real people who just want their day to run a little smoother.'
+      },
+      {
+        label: '03 · VISUALS', wave: 'SIGNAL: FILM & MEDIA', freq: '24.0 FPS',
+        title: 'Film & Media',
+        sub: 'Short films, promos, and marketing that actually feel like the people behind them. No stiff templates, just honest visuals that hold your attention.'
+      },
+      {
+        label: '04 · ACADEMY', wave: 'SIGNAL: TEACHING', freq: 'LIVE SYNC',
+        title: 'Teaching',
+        sub: 'We spend time with students, sharing what we know about music, code, and design. Watching someone build their first real project never gets old.'
+      }
+    ];
+
+    let currentMode = 0;
+    const dialDots = document.getElementById('dialDots');
+    const knob = document.getElementById('rotaryKnob');
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * 300 - 150;
+      const dot = document.createElement('div');
+      dot.className = 'dial-dot';
+      dot.style.transform = `rotate(${angle}deg) translateY(-60px)`;
+      dialDots.appendChild(dot);
+    }
+
+    function selectMode(idx) {
+      currentMode = idx % modes.length;
+      const m = modes[currentMode];
+      knob.style.transform = `rotate(${-120 + currentMode * 80}deg)`;
+      document.getElementById('dialReadout').textContent = m.label;
+      document.getElementById('waveMode').textContent = m.wave;
+      document.getElementById('waveFreq').textContent = m.freq;
+      document.getElementById('heroTitle').textContent = m.title;
+      document.getElementById('heroSub').innerHTML = m.sub;
+      document.querySelectorAll('.ch-pill').forEach((b, i) => b.classList.toggle('active', i === currentMode));
+      document.querySelectorAll('.dial-dot').forEach((d, i) => d.classList.toggle('lit', i <= (currentMode + 1) * 3 - 1));
+    }
+
+    knob.addEventListener('click', () => selectMode(currentMode + 1));
+    document.querySelectorAll('.ch-pill').forEach(btn => btn.addEventListener('click', () => selectMode(Number(btn.dataset.idx))));
+    selectMode(0);
+
+    let amp = 0.82, speed = 0.68, phase = 0;
+    function bindFader(id, fillId, thumbId, valId, cb) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        const v = el.value;
+        document.getElementById(fillId).style.width = v + '%';
+        document.getElementById(thumbId).style.left = v + '%';
+        document.getElementById(valId).textContent = v + '%';
+        cb(v / 100);
+      });
+    }
+    bindFader('fader1', 'f1Fill', 'f1Thumb', 'f1Val', v => amp = v);
+    bindFader('fader2', 'f2Fill', 'f2Thumb', 'f2Val', v => speed = v);
+
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    function drawWave() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const mid = canvas.height / 2;
+      ctx.beginPath();
+      for (let x = 0; x <= canvas.width; x += 3) {
+        const n = x / canvas.width;
+        const env = Math.sin(n * Math.PI);
+        const y = mid + Math.sin(n * 14 + phase) * (22 * amp * env) + Math.cos(n * 6 - phase * 0.7) * (9 * amp * env);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      grad.addColorStop(0, '#2E6F73'); grad.addColorStop(0.5, '#C6601F'); grad.addColorStop(1, '#7FB3B8');
+      ctx.strokeStyle = grad; ctx.lineWidth = 2.4; ctx.stroke();
+      phase += 0.03 + speed * 0.06;
+      requestAnimationFrame(drawWave);
+    }
+    drawWave();
+
+    const builds = [
+      {
+        name: 'ClubLink App', code: 'UNIT · CL-01', status: 'LIVE',
+        liveUrl: 'https://clublink-app.vercel.app',
+        problem: 'Clubs usually juggle five different group chats, spreadsheets, and emails just to coordinate a week of events.',
+        craft: 'One place for members, coaches, and organizers to stay on the same page without digging through threads.',
+        repo: 'https://github.com/slowmotionsoundz/clublink-app'
+      },
+      {
+        name: 'HIK Today', code: 'UNIT · HK-02', status: 'LIVE',
+        liveUrl: 'https://hik-today.fly.dev',
+        problem: 'Players and parents at HIK Hellerup Fodbold kept checking three different places for training times and weather.',
+        craft: 'Combines live SignalR attendance tracking, XPS calendar syncing, pitch maps, and local weather in one mobile-first app.',
+        repo: 'https://github.com/slowmotionsoundz/hik-today'
+      },
+      {
+        name: 'SkåneVan', code: 'UNIT · SV-03', status: 'LIVE',
+        liveUrl: 'https://skanevan.vercel.app',
+        problem: 'Renting a van in Eslöv shouldn’t take a stack of paperwork and three phone calls.',
+        craft: 'A straightforward, phone-first booking flow so someone can grab a van and get moving.',
+        repo: 'https://github.com/slowmotionsoundz/skanevan'
+      },
+      {
+        name: 'Yoma Bilar AB', code: 'UNIT · YB-04', status: 'LIVE',
+        liveUrl: 'https://yoma-bilar-ab.vercel.app',
+        problem: 'A local dealership needed a website that actually felt as sharp as the cars on their lot.',
+        craft: 'Clean inventory pages, honest photos, and a simple way for buyers to reach out.',
+        repo: 'https://github.com/slowmotionsoundz/yoma-bilar-ab'
+      },
+      {
+        name: 'Farozoner AB', code: 'UNIT · FZ-05', status: 'LIVE',
+        liveUrl: 'https://farozoner-ab.vercel.app',
+        problem: 'Bringing clarity and a modern web presence to a specialized Swedish business.',
+        craft: 'Fast, readable layout built for mobile and desktop visitors alike.',
+        repo: 'https://github.com/slowmotionsoundz/farozoner-ab'
+      },
+      {
+        name: 'Scout Sync', code: 'UNIT · SS-06', status: 'LIVE',
+        liveUrl: 'https://scout-sync.vercel.app',
+        problem: 'Scouts and coaches needed a cleaner way to organize player notes and evaluations.',
+        craft: 'A focused web app that keeps scouting data structured and easy to pull up pitch-side.',
+        repo: 'https://github.com/slowmotionsoundz/scout-sync'
+      }
+    ];
+
+    let currentBuild = 0;
+    const tabsEl = document.getElementById('benchTabs');
+    function renderBuild(i, scrollTab = false) {
+      currentBuild = (i + builds.length) % builds.length;
+      const b = builds[currentBuild];
+      document.querySelectorAll('.bench-tab').forEach((tab, idx) => {
+        const isActive = idx === currentBuild;
+        tab.classList.toggle('active', isActive);
+        if (isActive && scrollTab) {
+          const targetLeft = tab.offsetLeft - (tabsEl.clientWidth / 2) + (tab.clientWidth / 2);
+          tabsEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+      });
+      document.getElementById('specRail').innerHTML = `
+        <div class="spec-item active"><div class="spec-label">01 · Why we built it</div><div class="spec-val">${b.problem}</div></div>
+        <div class="spec-item"><div class="spec-label">02 · What it does</div><div class="spec-val">${b.craft}</div></div>
+        <div class="spec-item desktop-only-spec"><div class="spec-label">03 · Live Preview</div><div class="spec-val">You can scroll and interact with the real ${b.name} site right inside the phone frame.</div></div>
+      `;
+      document.getElementById('deviceStage').innerHTML = `
+        <div class="stage-top">
+          <span>${b.code}</span>
+          <div class="mobile-stepper">
+            <button class="step-btn" onclick="renderBuild(${currentBuild - 1}, true)" aria-label="Previous app">‹</button>
+            <span class="step-count">${currentBuild + 1}/${builds.length}</span>
+            <button class="step-btn" onclick="renderBuild(${currentBuild + 1}, true)" aria-label="Next app">›</button>
+          </div>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="hub-dot"></span>${b.status}</span>
+        </div>
+
+        <div class="iphone-bezel">
+          <div class="iphone-notch"></div>
+          <div class="iphone-screen">
+            <iframe class="iphone-iframe" src="${b.liveUrl}" title="${b.name} live preview" loading="lazy"></iframe>
+          </div>
+        </div>
+
+        <div class="stage-foot">
+          <a href="${b.liveUrl}" target="_blank" class="live-link">Open Live Site ↗</a>
+          <a href="${b.repo}" target="_blank" class="hero-pill" style="margin:0;padding:8px 18px;font-size:0.76rem;">View on GitHub ↗</a>
+        </div>
+      `;
+    }
+    builds.forEach((b, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'bench-tab' + (i === 0 ? ' active' : '');
+      btn.innerHTML = `<span class="bench-tab-dot"></span><span>${b.name}</span>`;
+      btn.onclick = () => renderBuild(i, true);
+      tabsEl.appendChild(btn);
+    });
+    renderBuild(0);
+
+    // ===== LIQUID EDGE DOCK SCROLL PROGRESS =====
+    const dockItems = Array.from(document.querySelectorAll('.dock-item'));
+    const dockAction = document.querySelector('.dock-action');
+    const ringCircumference = 2 * Math.PI * 17; // 106.81
+
+    function updateEdgeDock() {
+      const scrollY = window.scrollY;
+      const vh = window.innerHeight;
+      let activeId = 'hero';
+
+      dockItems.forEach(item => {
+        const id = item.dataset.section;
+        const sec = document.getElementById(id);
+        if (!sec) return;
+        const top = sec.offsetTop;
+        const height = Math.max(sec.offsetHeight, 1);
+        const start = top - vh * 0.35;
+        const raw = (scrollY - start) / height;
+        const pct = Math.max(0, Math.min(1, raw));
+
+        const fg = item.querySelector('.dock-ring-fg');
+        const label = item.querySelector('.dock-pct');
+        // Show a subtle minimum arc (18%) on the active hero at scroll 0 so the ring reads immediately
+        const displayPct = (id === 'hero' && scrollY < 40) ? 0.73 : pct;
+        fg.style.strokeDashoffset = ringCircumference * (1 - displayPct);
+        label.textContent = Math.round(displayPct * 100) + '%';
+
+        if (scrollY >= top - vh * 0.45) activeId = id;
+      });
+
+      const connectSec = document.getElementById('connect');
+      if (connectSec && scrollY >= connectSec.offsetTop - vh * 0.55) {
+        activeId = 'connect';
+      }
+
+      dockItems.forEach(item => item.classList.toggle('active', item.dataset.section === activeId));
+      if (dockAction) dockAction.classList.toggle('active', activeId === 'connect');
+    }
+
+    window.addEventListener('scroll', updateEdgeDock, { passive: true });
+    window.addEventListener('resize', updateEdgeDock);
+    updateEdgeDock();
+
+    // ===== DESKTOP / MOBILE TOGGLE =====
+    const params = new URLSearchParams(window.location.search);
+    const viewToggle = document.getElementById('viewToggle');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+    const mobileFrame = document.getElementById('mobileFrame');
+    const btnDesktop = document.getElementById('btnDesktop');
+    const btnMobile = document.getElementById('btnMobile');
+
+    if (params.get('mobile') === '1') {
+      viewToggle.style.display = 'none';
+    } else {
+      btnMobile.addEventListener('click', () => {
+        mobileFrame.src = window.location.pathname + '?mobile=1&t=' + Date.now();
+        mobileOverlay.classList.add('open');
+        btnMobile.classList.add('active');
+        btnDesktop.classList.remove('active');
+        document.body.style.overflow = 'hidden';
+      });
+      btnDesktop.addEventListener('click', () => {
+        mobileOverlay.classList.remove('open');
+        btnDesktop.classList.add('active');
+        btnMobile.classList.remove('active');
+        document.body.style.overflow = '';
+      });
+    }
+  </script>
+</body>
+</html>
